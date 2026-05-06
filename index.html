@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartReturn AI — Intelligent Return Decision System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <div class="logo-mark">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M4 14C4 8.477 8.477 4 14 4s10 4.477 10 10-4.477 10-10 10S4 19.523 4 14Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 14l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="logo-name">SmartReturn</span>
+          <span class="logo-tag">AI</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-badge">v2.0</span>
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle light/dark theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main-layout">
+
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="hero-pill">Powered by Rule Engine + CSV Analytics</div>
+      <h1 class="hero-title">Return Decision<br /><em>in seconds.</em></h1>
+      <p class="hero-sub">Enterprise-grade return policy automation for e-commerce. Submit a product — get an instant, explainable decision.</p>
+    </section>
+
+    <!-- Stats bar -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-item">
+        <span class="stat-num" id="statTotal">—</span>
+        <span class="stat-label">Records Loaded</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="statChecked">0</span>
+        <span class="stat-label">Checks Run</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="statCategories">—</span>
+        <span class="stat-label">Categories</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="statSource">—</span>
+        <span class="stat-label">Data Source</span>
+      </div>
+    </div>
+
+    <!-- Two column layout -->
+    <div class="content-grid">
+
+      <!-- Left: Form panel -->
+      <div class="panel form-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Return Request</h2>
+          <div class="csv-status" id="csvStatus">
+            <div class="status-dot" id="csvDot"></div>
+            <span id="csvStatusText">No CSV loaded</span>
+          </div>
+        </div>
+
+        <!-- CSV Upload -->
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="upload-text">
+            <span class="upload-primary">Drop CSV file here</span>
+            <span class="upload-secondary">or <label for="csvInput" class="upload-link">browse files</label></span>
+          </div>
+          <input type="file" id="csvInput" accept=".csv" hidden />
+        </div>
+
+        <!-- Form -->
+        <form id="returnForm" novalidate autocomplete="off">
+
+          <div class="field-group">
+            <div class="field">
+              <label class="field-label" for="productId">Product ID</label>
+              <div class="input-wrap">
+                <input type="text" id="productId" class="field-input" placeholder="e.g. PROD0169" />
+                <div class="input-badge" id="csvBadge" style="display:none">CSV</div>
+              </div>
+              <span class="field-error" id="productIdError"></span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="purchaseDate">Purchase Date</label>
+              <input type="date" id="purchaseDate" class="field-input" />
+              <span class="field-error" id="purchaseDateError"></span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="category">Category</label>
+              <select id="category" class="field-input field-select">
+                <option value="">— Select —</option>
+                <option value="Clothing">Clothing &amp; Fashion</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Footwear">Footwear</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Home Appliances">Home &amp; Kitchen</option>
+                <option value="Beauty">Beauty &amp; Personal Care</option>
+                <option value="Books">Books</option>
+                <option value="Toys">Toys</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Groceries">Groceries</option>
+              </select>
+              <span class="field-error" id="categoryError"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Condition</label>
+            <div class="toggle-group" id="conditionGroup">
+              <button type="button" class="toggle-btn active" data-value="New">New</button>
+              <button type="button" class="toggle-btn" data-value="Used">Used</button>
+              <button type="button" class="toggle-btn" data-value="Damaged">Damaged</button>
+            </div>
+            <input type="hidden" id="condition" value="New" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label">Tag / Seal Present</label>
+              <div class="toggle-group" id="tagGroup">
+                <button type="button" class="toggle-btn active" data-value="Yes">Yes</button>
+                <button type="button" class="toggle-btn" data-value="No">No</button>
+              </div>
+              <input type="hidden" id="tagPresent" value="Yes" />
+            </div>
+            <div class="field">
+              <label class="field-label">Invoice Available</label>
+              <div class="toggle-group" id="invoiceGroup">
+                <button type="button" class="toggle-btn active" data-value="Yes">Yes</button>
+                <button type="button" class="toggle-btn" data-value="No">No</button>
+              </div>
+              <input type="hidden" id="invoiceAvailable" value="Yes" />
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="btn-text">Analyze Return</span>
+            <span class="btn-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Result + History -->
+      <div class="right-col">
+
+        <!-- Result card -->
+        <div class="result-placeholder" id="resultPlaceholder">
+          <div class="placeholder-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M14 14h7v7H14z" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <p>Submit a return request to see the AI decision here.</p>
+        </div>
+
+        <!-- Loader -->
+        <div class="loader-card" id="loaderCard" style="display:none">
+          <div class="loader-ring"></div>
+          <p class="loader-text" id="loaderText">Analyzing product data...</p>
+        </div>
+
+        <!-- Actual result -->
+        <div class="result-card" id="resultCard" style="display:none">
+          <div class="result-header">
+            <div class="result-verdict" id="resultVerdict"></div>
+            <div class="result-meta" id="resultMeta"></div>
+          </div>
+          <div class="result-body">
+            <div class="result-reason" id="resultReason"></div>
+            <div class="result-details" id="resultDetails"></div>
+          </div>
+          <div class="result-footer" id="resultFooter"></div>
+        </div>
+
+        <!-- History -->
+        <div class="history-panel" id="historyPanel" style="display:none">
+          <div class="history-header">
+            <span class="history-title">Recent Checks</span>
+            <button class="history-clear" id="historyClear">Clear all</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+
+      </div>
+    </div><!-- /content-grid -->
+
+  </main>
+
+  <footer class="site-footer">
+    <span>SmartReturn AI &copy; 2025</span>
+    <span class="footer-dot"></span>
+    <span>Built for e-commerce sellers</span>
+    <span class="footer-dot"></span>
+    <span id="footerRecords"></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
